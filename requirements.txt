@@ -8,3 +8,4 @@ plotly
 Pillow
 feedparser
 requests
+openpyxl
