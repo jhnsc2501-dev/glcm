@@ -653,6 +653,180 @@ def home_page():
     """, unsafe_allow_html=True)
 
 
+# ==================== EXCEL REPORT ====================
+def build_excel_report(results, model_name, run_time):
+    """Laporan .xlsx: sheet Ringkasan + sheet Detail (dengan thumbnail citra)."""
+    from io import BytesIO
+    from openpyxl import Workbook
+    from openpyxl.drawing.image import Image as XLImage
+    from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
+    from openpyxl.formatting.rule import DataBarRule
+    from openpyxl.utils import get_column_letter
+
+    NAVY, GRAY, LINE = "0F4C81", "475467", "E4E7EC"
+    TINT = {"Glioma Tumor": "FEE4E2", "Meningioma Tumor": "DBEAFE",
+            "No Tumor": "DCFAE6", "Pituitary Tumor": "FEF0C7"}
+    FONT = "Calibri"
+
+    f_title  = Font(name=FONT, size=16, bold=True, color="101828")
+    f_sub    = Font(name=FONT, size=10, color=GRAY)
+    f_head   = Font(name=FONT, size=10, bold=True, color="FFFFFF")
+    f_label  = Font(name=FONT, size=10, color=GRAY)
+    f_body   = Font(name=FONT, size=10, color="101828")
+    f_bold   = Font(name=FONT, size=10, bold=True, color="101828")
+    f_note   = Font(name=FONT, size=9, italic=True, color="93370D")
+    fill_head = PatternFill("solid", fgColor=NAVY)
+    fill_zebra = PatternFill("solid", fgColor="F9FAFB")
+    thin   = Side(style="thin", color=LINE)
+    border = Border(left=thin, right=thin, top=thin, bottom=thin)
+    center = Alignment(horizontal="center", vertical="center", wrap_text=True)
+    left   = Alignment(horizontal="left", vertical="center", wrap_text=True)
+
+    wb = Workbook()
+
+    # ---------------- Sheet 1: Ringkasan ----------------
+    ws = wb.active
+    ws.title = "Ringkasan"
+    ws.sheet_view.showGridLines = False
+    ws.column_dimensions["A"].width = 2
+    for col, w in zip("BCDE", [26, 14, 14, 52]):
+        ws.column_dimensions[col].width = w
+
+    ws["B2"] = "NeuroScan AI — Laporan Analisis MRI Otak"; ws["B2"].font = f_title
+    ws["B3"] = "Klasifikasi tumor otak berbasis fitur tekstur GLCM"; ws["B3"].font = f_sub
+
+    meta = [("Tanggal analisis", run_time.strftime("%d %B %Y, %H:%M")),
+            ("Model", model_name),
+            ("Jumlah citra", len(results))]
+    for i, (k, v) in enumerate(meta, start=5):
+        ws.cell(row=i, column=2, value=k).font = f_label
+        c = ws.cell(row=i, column=3, value=v); c.font = f_bold; c.alignment = Alignment(horizontal="left")
+
+    hr = 9
+    for j, h in enumerate(["Kelas", "Jumlah", "Persentase", "Keterangan"], start=2):
+        c = ws.cell(row=hr, column=j, value=h)
+        c.font, c.fill, c.alignment, c.border = f_head, fill_head, center if j in (3, 4) else left, border
+    ws.row_dimensions[hr].height = 22
+
+    n = len(results)
+    for i, cls in enumerate(CLASS_NAMES, start=hr + 1):
+        ws.cell(row=i, column=2, value=cls)
+        ws.cell(row=i, column=3, value=f'=COUNTIF(Detail!$D$6:$D${5 + n},B{i})')
+        ws.cell(row=i, column=4, value=f'=IF(SUM($C${hr+1}:$C${hr+4})=0,0,C{i}/SUM($C${hr+1}:$C${hr+4}))')
+        ws.cell(row=i, column=5, value=CLASS_DESC[cls])
+        for j in range(2, 6):
+            c = ws.cell(row=i, column=j)
+            c.font, c.border = f_body, border
+            c.alignment = center if j in (3, 4) else Alignment(horizontal="left", vertical="center", wrap_text=True, indent=1)
+        ws.cell(row=i, column=2).fill = PatternFill("solid", fgColor=TINT[cls])
+        ws.cell(row=i, column=2).font = Font(name=FONT, size=10, bold=True,
+                                            color=CLASS_COLORS[cls].lstrip("#"))
+        ws.cell(row=i, column=4).number_format = "0.0%"
+        ws.row_dimensions[i].height = 20
+
+    tr = hr + 5
+    ws.cell(row=tr, column=2, value="Total").font = f_bold
+    ws.cell(row=tr, column=3, value=f"=SUM(C{hr+1}:C{hr+4})").font = f_bold
+    ws.cell(row=tr, column=4, value=f"=SUM(D{hr+1}:D{hr+4})").font = f_bold
+    ws.cell(row=tr, column=4).number_format = "0.0%"
+    for j in range(2, 6):
+        c = ws.cell(row=tr, column=j)
+        c.border = Border(top=Side(style="medium", color=NAVY), bottom=thin)
+        c.alignment = center if j in (3, 4) else left
+
+    ws.cell(row=tr + 2, column=2,
+            value="Catatan: hasil ini merupakan alat bantu skrining dan tidak menggantikan "
+                  "diagnosis oleh dokter spesialis.").font = f_note
+    ws.merge_cells(start_row=tr + 2, start_column=2, end_row=tr + 2, end_column=5)
+    ws.cell(row=tr + 2, column=2).alignment = left
+    ws.row_dimensions[tr + 2].height = 28
+
+    # ---------------- Sheet 2: Detail ----------------
+    wd = wb.create_sheet("Detail")
+    wd.sheet_view.showGridLines = False
+    headers = ["No", "Citra", "Nama File", "Prediksi", "Confidence",
+               "Prob. Glioma", "Prob. Meningioma", "Prob. No Tumor", "Prob. Pituitary"]
+    widths  = [6, 16, 30, 20, 14, 14, 17, 15, 15]
+    for i, w in enumerate(widths, start=1):
+        wd.column_dimensions[get_column_letter(i)].width = w
+
+    wd["A1"] = "Detail Hasil Analisis per Citra"; wd["A1"].font = f_title
+    wd["A2"] = f"{run_time.strftime('%d %B %Y, %H:%M')}  ·  Model: {model_name}  ·  {n} citra"
+    wd["A2"].font = f_sub
+    wd["A3"] = "Probabilitas tertinggi per baris dicetak tebal."; wd["A3"].font = Font(name=FONT, size=9, color="98A2B3")
+
+    HR = 5
+    for j, h in enumerate(headers, start=1):
+        c = wd.cell(row=HR, column=j, value=h)
+        c.font, c.fill, c.alignment, c.border = f_head, fill_head, center, border
+    wd.row_dimensions[HR].height = 30
+
+    THUMB = 96  # px
+    for k, r in enumerate(results, start=1):
+        row = HR + k
+        wd.row_dimensions[row].height = THUMB * 0.75 + 8  # px -> pt
+        probs = [r["probabilities"][c] for c in CLASS_NAMES]
+        values = [k, None, r["filename"], r["predicted_class"], float(r["confidence"])] + [float(p) for p in probs]
+        for j, v in enumerate(values, start=1):
+            c = wd.cell(row=row, column=j, value=v)
+            c.font, c.border = f_body, border
+            c.alignment = Alignment(horizontal="left", vertical="center", wrap_text=True, indent=1) if j == 3 else center
+            if k % 2 == 0:
+                c.fill = fill_zebra
+            if j >= 5:
+                c.number_format = "0.00%"
+
+        pc = wd.cell(row=row, column=4)
+        pc.fill = PatternFill("solid", fgColor=TINT[r["predicted_class"]])
+        pc.font = Font(name=FONT, size=10, bold=True, color=CLASS_COLORS[r["predicted_class"]].lstrip("#"))
+        wd.cell(row=row, column=5).font = f_bold
+        top = 6 + int(np.argmax(probs))
+        wd.cell(row=row, column=top).font = f_bold
+
+        # Thumbnail
+        try:
+            im = r["image"].convert("RGB")
+            im.thumbnail((THUMB, THUMB))
+            buf = BytesIO(); im.save(buf, format="PNG"); buf.seek(0)
+            xl_img = XLImage(buf)
+            # Posisikan di tengah sel (kolom B lebar ~117 px)
+            from openpyxl.drawing.spreadsheet_drawing import OneCellAnchor, AnchorMarker
+            from openpyxl.drawing.xdr import XDRPositiveSize2D
+            EMU = 9525
+            off_x = max(0, (117 - im.width) // 2) * EMU
+            off_y = 4 * EMU
+            xl_img.anchor = OneCellAnchor(
+                _from=AnchorMarker(col=1, colOff=off_x, row=row - 1, rowOff=off_y),
+                ext=XDRPositiveSize2D(im.width * EMU, im.height * EMU),
+            )
+            wd.add_image(xl_img)
+        except Exception:
+            wd.cell(row=row, column=2, value="(gagal)")
+
+    last = HR + n
+    if n:
+        wd.conditional_formatting.add(
+            f"E{HR+1}:E{last}",
+            DataBarRule(start_type="num", start_value=0, end_type="num", end_value=1, color="8FB3D9"),
+        )
+    wd.freeze_panes = f"C{HR+1}"
+    wd.auto_filter.ref = f"A{HR}:{get_column_letter(len(headers))}{last}"
+
+    # Print setup
+    for sheet in (ws, wd):
+        sheet.page_setup.orientation = "landscape"
+        sheet.page_setup.fitToWidth = 1
+        sheet.page_setup.fitToHeight = 0
+        sheet.sheet_properties.pageSetUpPr.fitToPage = True
+        sheet.page_margins.left = sheet.page_margins.right = 0.4
+        sheet.oddFooter.center.text = "NeuroScan AI · Halaman &P dari &N"
+    wd.print_title_rows = f"{HR}:{HR}"
+
+    out = BytesIO()
+    wb.save(out)
+    return out.getvalue()
+
+
 def main_app():
     page_header("Analisis", "Klasifikasi MRI Otak",
                 "Unggah citra MRI untuk mendeteksi jenis tumor menggunakan fitur GLCM dan Random Forest.")
@@ -725,19 +899,27 @@ def main_app():
     with c:
         predict_button = st.button("Jalankan analisis", type="primary", use_container_width=True)
 
-    if not predict_button:
-        return
+    model_name = os.path.basename(resolved)
+    run_key    = (model_name, tuple((uf.name, uf.size) for uf in uploaded_files))
 
-    progress = st.progress(0, text="Memulai analisis...")
-    results  = []
-    for idx, uf in enumerate(uploaded_files):
-        progress.progress(idx / len(uploaded_files), text=f"Menganalisis {uf.name}")
-        image = Image.open(uf)
-        pc, conf, prob = predict_image(image, model)
-        if pc is not None:
-            results.append({"filename": uf.name, "image": image,
-                            "predicted_class": pc, "confidence": conf, "probabilities": prob})
-    progress.empty()
+    if predict_button:
+        progress = st.progress(0, text="Memulai analisis...")
+        results  = []
+        for idx, uf in enumerate(uploaded_files):
+            progress.progress(idx / len(uploaded_files), text=f"Menganalisis {uf.name}")
+            image = Image.open(uf).copy()
+            pc, conf, prob = predict_image(image, model)
+            if pc is not None:
+                results.append({"filename": uf.name, "image": image,
+                                "predicted_class": pc, "confidence": conf, "probabilities": prob})
+        progress.empty()
+        st.session_state.analysis = {"key": run_key, "results": results,
+                                     "model": model_name, "time": datetime.now()}
+
+    analysis = st.session_state.get("analysis")
+    if not analysis or analysis["key"] != run_key:
+        return
+    results = analysis["results"]
 
     if not results:
         st.error("Tidak ada citra yang berhasil diproses.")
@@ -797,12 +979,24 @@ def main_app():
         '<div class="table-wrap">' + df_out.to_html(index=False, classes="data-table", border=0, escape=True) + "</div>",
         unsafe_allow_html=True,
     )
-    st.download_button(
-        label="Unduh laporan (CSV)",
-        data=df_out.to_csv(index=False),
-        file_name=f"neuroscan_report_{datetime.now().strftime('%Y%m%d_%H%M%S')}.csv",
-        mime="text/csv", type="primary",
-    )
+
+    stamp = analysis["time"].strftime("%Y%m%d_%H%M%S")
+    d1, d2, _ = st.columns([1.2, 1.2, 3])
+    with d1:
+        st.download_button(
+            label="Unduh laporan Excel",
+            data=build_excel_report(results, analysis["model"], analysis["time"]),
+            file_name=f"NeuroScan_Laporan_{stamp}.xlsx",
+            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            type="primary", use_container_width=True, key="dl_xlsx",
+        )
+    with d2:
+        st.download_button(
+            label="Unduh CSV",
+            data=df_out.to_csv(index=False),
+            file_name=f"NeuroScan_Laporan_{stamp}.csv",
+            mime="text/csv", use_container_width=True, key="dl_csv",
+        )
 
 
 def developer_page():
