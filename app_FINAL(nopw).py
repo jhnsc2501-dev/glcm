@@ -535,7 +535,7 @@ def main_app():
                                       label_visibility="collapsed")
         else:
             st.warning("File model (.sav / .pkl) tidak ditemukan.")
-            model_path = st.text_input("Path model", value="brain_tumor_rf_glcm_model.sav")
+            model_path = st.text_input("Path model", value="brain_tumor_BEST_bundle.sav")
 
     resolved = resolve_model_path(model_path)
     if resolved is None:
