@@ -42,7 +42,8 @@ for key, default in {
         st.session_state[key] = default
 
 # ==================== CONFIG ====================
-APP_VERSION = "3.1"
+APP_VERSION   = "3.2"
+DEFAULT_MODEL = "brain_tumor_BEST_bundle.sav"
 
 try:
     GNEWS_API_KEY = st.secrets["GNEWS_API_KEY"]
@@ -131,9 +132,89 @@ p, li, label { color: var(--text-2); }
 /* Bordered containers as cards */
 [data-testid="stVerticalBlockBorderWrapper"] { background: var(--surface); border-radius: 12px; }
 
-/* Inputs */
-[data-baseweb="select"] > div, .stTextInput input { border-radius: 8px !important; }
-[data-testid="stFileUploader"] section { background: var(--surface); border: 1px dashed #D0D5DD; border-radius: 12px; }
+/* Sidebar spacing */
+[data-testid="stSidebarUserContent"] { padding: 1.25rem 1.25rem 2rem 1.25rem !important; }
+
+/* ---------- Force light widgets (aman walau tema Streamlit gelap) ---------- */
+.stApp [data-testid="stWidgetLabel"] p, .stApp label p { color: var(--text-2) !important; }
+.stApp [data-testid="stCaptionContainer"], .stApp [data-testid="stCaptionContainer"] p { color: var(--text-3) !important; }
+.stApp [data-testid="stMarkdownContainer"] strong { color: var(--text); }
+
+/* Selectbox */
+.stApp [data-baseweb="select"] > div {
+    background: var(--surface) !important; border: 1px solid #D0D5DD !important;
+    border-radius: 8px !important; color: var(--text) !important;
+}
+.stApp [data-baseweb="select"] * { color: var(--text) !important; }
+.stApp [data-baseweb="select"] svg { fill: var(--text-2) !important; }
+[data-baseweb="popover"] ul, [data-baseweb="popover"] li, [data-baseweb="menu"] {
+    background: var(--surface) !important; color: var(--text) !important;
+}
+[data-baseweb="popover"] li:hover, [data-baseweb="popover"] li[aria-selected="true"] { background: var(--primary-soft) !important; }
+/* Selectbox versi Streamlit baru (tanpa data-baseweb) */
+.stApp [data-testid="stSelectbox"] div:has(input) {
+    background: var(--surface) !important; color: var(--text) !important; border-color: #D0D5DD !important;
+}
+.stApp [data-testid="stSelectbox"] input,
+.stApp [data-testid="stSelectbox"] div:has(input) * { color: var(--text) !important; -webkit-text-fill-color: var(--text) !important; }
+.stApp [data-testid="stSelectbox"] svg { fill: var(--text-2) !important; color: var(--text-2) !important; }
+[role="listbox"], [role="listbox"] [role="option"] { background: var(--surface) !important; color: var(--text) !important; }
+[role="listbox"] [role="option"]:hover, [role="listbox"] [role="option"][aria-selected="true"] { background: var(--primary-soft) !important; }
+
+/* Card container (st.container dengan key "card...") */
+.stApp [class*="st-key-card"] {
+    background: var(--surface) !important; border: 1px solid var(--border) !important;
+    border-radius: 12px !important; padding: 1.25rem !important;
+}
+
+/* Tabel ekspor: hilangkan border bawaan markdown */
+.stApp .data-table, .stApp .data-table thead, .stApp .data-table tr { border: none !important; }
+.stApp .data-table th, .stApp .data-table td { border-left: none !important; border-right: none !important; border-top: none !important; }
+
+/* Text input */
+.stApp .stTextInput input {
+    background: var(--surface) !important; color: var(--text) !important;
+    border-radius: 8px !important; -webkit-text-fill-color: var(--text) !important;
+}
+.stApp .stTextInput [data-baseweb="input"] { background: var(--surface) !important; border-color: #D0D5DD !important; }
+
+/* File uploader */
+.stApp [data-testid="stFileUploader"] section,
+.stApp [data-testid="stFileUploaderDropzone"] {
+    background: var(--surface) !important; border: 1px dashed #C4CBD6 !important;
+    border-radius: 10px !important; padding: 1.1rem 1.25rem !important;
+}
+.stApp [data-testid="stFileUploader"] button,
+.stApp [data-testid="stFileUploaderDropzone"] button {
+    background: var(--surface) !important; color: #344054 !important;
+    border: 1px solid #D0D5DD !important; border-radius: 8px !important; font-weight: 500 !important;
+}
+.stApp [data-testid="stFileUploader"] button:hover { border-color: var(--primary) !important; color: var(--primary) !important; }
+.stApp [data-testid="stFileUploader"] button * { color: inherit !important; fill: currentColor !important; }
+.stApp [data-testid="stFileUploaderDropzoneInstructions"] *,
+.stApp [data-testid="stFileUploader"] small { color: var(--text-3) !important; }
+.stApp [data-testid="stFileUploaderFile"] * { color: var(--text) !important; }
+.stApp [data-testid="stFileUploaderFile"] small { color: var(--text-3) !important; }
+
+/* Expander */
+.stApp [data-testid="stExpander"] details {
+    background: var(--surface) !important; border: 1px solid var(--border) !important; border-radius: 8px !important;
+}
+.stApp [data-testid="stExpander"] summary, .stApp [data-testid="stExpander"] summary * { color: var(--text) !important; }
+.stApp [data-testid="stExpander"] summary:hover { background: #F9FAFB !important; }
+.stApp [data-testid="stExpander"] p { color: var(--text-2) !important; font-size: 0.85rem; }
+
+/* Alerts */
+.stApp [data-testid="stAlert"] { border-radius: 8px; }
+.stApp [data-testid="stAlertContainer"] { background: #F5F8FC !important; border: 1px solid #D5E2F0 !important; }
+.stApp [data-testid="stAlertContainer"] p { color: #1F3B57 !important; }
+
+/* Progress text, divider */
+.stApp [data-testid="stProgress"] p { color: var(--text-2) !important; }
+.stApp hr { border-color: var(--border) !important; }
+
+/* Image caption */
+.stApp [data-testid="stImageCaption"], .stApp [data-testid="caption"] { color: var(--text-3) !important; }
 
 /* Progress */
 .stProgress > div > div > div > div { background: var(--primary); }
@@ -212,10 +293,22 @@ p, li, label { color: var(--text-2); }
 .col-title { font-size: 0.95rem; font-weight: 600; color: var(--text); margin: 0 0 0.8rem 0; }
 
 /* Metrics */
+.grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+@media (max-width: 900px) { .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .metric {
-    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
-    padding: 1rem 1.1rem; border-top: 3px solid var(--c);
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    padding: 1rem 1.15rem; box-shadow: inset 0 3px 0 var(--c);
+    display: flex; flex-direction: column; height: 100%; box-sizing: border-box;
 }
+.metric .card-title { font-size: 0.95rem; font-weight: 600; color: var(--text); margin: 0.2rem 0 0.35rem 0; }
+.metric .card-desc  { font-size: 0.83rem; color: var(--text-2); line-height: 1.5; }
+
+.table-wrap { border: 1px solid var(--border); border-radius: 10px; overflow-x: auto; background: var(--surface); margin-bottom: 1rem; }
+.data-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+.data-table th { background: #F9FAFB; color: var(--text-2); font-weight: 600; text-align: left !important;
+                 padding: 0.6rem 0.9rem; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.data-table td { color: var(--text); padding: 0.55rem 0.9rem; border-bottom: 1px solid #F2F4F7; white-space: nowrap; }
+.data-table tr:last-child td { border-bottom: none; }
 .metric .label { font-size: 0.78rem; font-weight: 500; color: var(--text-2); }
 .metric .value { font-size: 1.75rem; font-weight: 700; color: var(--text); line-height: 1.2; margin-top: 0.2rem; }
 
@@ -291,10 +384,41 @@ def load_model(model_path):
         return None
     try:
         with open(resolved, "rb") as f:
-            return pickle.load(f)
-    except Exception as e:
-        st.error(f"Gagal memuat model: {e}")
-        return None
+            obj = pickle.load(f)
+    except Exception:
+        try:
+            import joblib
+            obj = joblib.load(resolved)
+        except Exception as e:
+            st.error(f"Gagal memuat model: {e}")
+            return None
+    return unwrap_bundle(obj)
+
+
+def unwrap_bundle(obj):
+    """Terima model biasa atau bundle dict {'model', 'scaler', 'label_encoder' / 'class_names', ...}."""
+    if not isinstance(obj, dict):
+        return {"model": obj, "scaler": None, "classes": None}
+    model = obj.get("model") or obj.get("classifier") or obj.get("clf") \
+        or next((v for v in obj.values() if hasattr(v, "predict_proba")), None)
+    scaler = obj.get("scaler") or obj.get("preprocessor")
+    classes = None
+    le = obj.get("label_encoder") or obj.get("encoder")
+    if le is not None and hasattr(le, "classes_"):
+        classes = [str(c) for c in le.classes_]
+    for k in ("class_names", "classes", "labels"):
+        if classes is None and isinstance(obj.get(k), (list, tuple)):
+            classes = [str(c) for c in obj[k]]
+    return {"model": model, "scaler": scaler, "classes": classes}
+
+
+def normalize_class_name(name):
+    n = str(name).lower().replace("_", " ").replace("-", " ")
+    if "glioma" in n:     return "Glioma Tumor"
+    if "meningioma" in n: return "Meningioma Tumor"
+    if "pituitary" in n:  return "Pituitary Tumor"
+    if "no" in n or "normal" in n or "notumor" in n.replace(" ", ""): return "No Tumor"
+    return None
 
 
 def extract_glcm_features(image, distances=[1], angles=[0, np.pi/4, np.pi/2, 3*np.pi/4]):
@@ -323,10 +447,26 @@ def predict_image(image, model):
         features = extract_glcm_features(image)
         if features is None:
             return None, None, None
-        fa   = np.array(list(features.values())).reshape(1, -1)
-        pred = int(model.predict(fa)[0])
-        prob = model.predict_proba(fa)[0]
-        return CLASS_NAMES[pred], prob[pred], {CLASS_NAMES[i]: prob[i] for i in range(4)}
+        fa = np.array(list(features.values())).reshape(1, -1)
+        if model["scaler"] is not None:
+            fa = model["scaler"].transform(fa)
+        clf  = model["model"]
+        prob = clf.predict_proba(fa)[0]
+
+        # Urutan kelas: dari bundle > dari model.classes_ (jika string) > default
+        labels = model["classes"]
+        if labels is None and hasattr(clf, "classes_") and isinstance(clf.classes_[0], str):
+            labels = list(clf.classes_)
+        if labels is not None:
+            names = [normalize_class_name(c) or CLASS_NAMES[i] for i, c in enumerate(labels)]
+        else:
+            names = [CLASS_NAMES[int(c)] for c in getattr(clf, "classes_", range(len(prob)))]
+
+        prob_dict = {c: 0.0 for c in CLASS_NAMES}
+        for n, p in zip(names, prob):
+            prob_dict[n] += float(p)
+        pred = max(prob_dict, key=prob_dict.get)
+        return pred, prob_dict[pred], prob_dict
     except Exception as e:
         st.error(f"Gagal melakukan prediksi: {e}")
         return None, None, None
@@ -421,7 +561,7 @@ def login_page():
     st.markdown("<div style='height:6vh'></div>", unsafe_allow_html=True)
     _, col, _ = st.columns([1, 1.15, 1])
     with col:
-        with st.container(border=True):
+        with st.container(border=True, key="card_login"):
             st.markdown("""
             <div class="login-wrap">
                 <div class="brand-mark">NS</div>
@@ -529,21 +669,25 @@ def main_app():
                     sav_files.append(os.path.relpath(os.path.join(root, f), base_dir))
 
         if sav_files:
-            default_idx = next((i for i, p in enumerate(sav_files)
-                                if "rf" in p.lower() and "best" not in p.lower()), 0)
+            sav_files.sort()
+            names = [os.path.basename(p) for p in sav_files]
+            if DEFAULT_MODEL in names:
+                default_idx = names.index(DEFAULT_MODEL)
+            else:
+                default_idx = next((i for i, n in enumerate(names) if "best" in n.lower()), 0)
             model_path = st.selectbox("File model", sav_files, index=default_idx,
                                       label_visibility="collapsed")
         else:
             st.warning("File model (.sav / .pkl) tidak ditemukan.")
-            model_path = st.text_input("Path model", value="brain_tumor_BEST_bundle.sav")
+            model_path = st.text_input("Path model", value="brain_tumor_rf_glcm_model.sav")
 
     resolved = resolve_model_path(model_path)
     if resolved is None:
         st.error(f"Model tidak ditemukan: `{model_path}`. Pastikan file .sav ada di repository.")
         return
     model = load_model(model_path)
-    if model is None:
-        st.error("Model gagal dimuat.")
+    if model is None or model["model"] is None:
+        st.error("Model gagal dimuat, atau isi file .sav tidak berisi model yang dikenali.")
         return
 
     with st.sidebar:
@@ -562,15 +706,12 @@ def main_app():
 
     if not uploaded_files:
         section_title("Kelas yang dapat dideteksi")
-        cols = st.columns(4)
-        for col, cls in zip(cols, CLASS_NAMES):
-            with col:
-                st.markdown(f"""
-                <div class="metric" style="--c:{CLASS_COLORS[cls]}">
-                    <div class="value" style="font-size:1rem;margin:0 0 0.3rem 0;">{cls}</div>
-                    <div class="label" style="font-weight:400;line-height:1.5;">{CLASS_DESC[cls]}</div>
-                </div>
-                """, unsafe_allow_html=True)
+        cards = "".join(f"""
+            <div class="metric" style="--c:{CLASS_COLORS[cls]}">
+                <div class="card-title">{cls}</div>
+                <div class="card-desc">{CLASS_DESC[cls]}</div>
+            </div>""" for cls in CLASS_NAMES)
+        st.markdown(f'<div class="grid-4">{cards}</div>', unsafe_allow_html=True)
         return
 
     section_title(f"Pratinjau · {len(uploaded_files)} citra")
@@ -607,15 +748,12 @@ def main_app():
     counts = {c: 0 for c in CLASS_NAMES}
     for r in results:
         counts[r["predicted_class"]] += 1
-    cols = st.columns(4)
-    for col, cls in zip(cols, CLASS_NAMES):
-        with col:
-            st.markdown(f"""
-            <div class="metric" style="--c:{CLASS_COLORS[cls]}">
-                <div class="label">{cls}</div>
-                <div class="value">{counts[cls]}</div>
-            </div>
-            """, unsafe_allow_html=True)
+    cards = "".join(f"""
+        <div class="metric" style="--c:{CLASS_COLORS[cls]}">
+            <div class="label">{cls}</div>
+            <div class="value">{counts[cls]}</div>
+        </div>""" for cls in CLASS_NAMES)
+    st.markdown(f'<div class="grid-4">{cards}</div>', unsafe_allow_html=True)
 
     st.markdown("""
     <div class="disclaimer" style="margin-top:1rem;">
@@ -627,7 +765,7 @@ def main_app():
     section_title("Detail per citra")
     for idx, r in enumerate(results):
         color = CLASS_COLORS[r["predicted_class"]]
-        with st.container(border=True):
+        with st.container(border=True, key=f"card_result_{idx}"):
             ca, cb_ = st.columns([1, 2.2], gap="large")
             with ca:
                 st.image(r["image"], use_container_width=True)
@@ -655,7 +793,10 @@ def main_app():
         "No Tumor Prob (%)":   f"{r['probabilities']['No Tumor'] * 100:.2f}",
         "Pituitary Prob (%)":  f"{r['probabilities']['Pituitary Tumor'] * 100:.2f}",
     } for r in results])
-    st.dataframe(df_out, use_container_width=True, hide_index=True)
+    st.markdown(
+        '<div class="table-wrap">' + df_out.to_html(index=False, classes="data-table", border=0, escape=True) + "</div>",
+        unsafe_allow_html=True,
+    )
     st.download_button(
         label="Unduh laporan (CSV)",
         data=df_out.to_csv(index=False),
@@ -669,7 +810,7 @@ def developer_page():
 
     _, col, _ = st.columns([1, 3, 1])
     with col:
-        with st.container(border=True):
+        with st.container(border=True, key="card_dev"):
             base_dir   = os.path.dirname(os.path.abspath(__file__))
             photo_path = next((os.path.join(base_dir, f)
                                for f in ["profil.jpeg", "profil.jpg", "profil.png"]
