@@ -1,10 +1,10 @@
 """
-Brain Tumor Classification App - PRODUCTION READY WITH LOGIN
+Brain Tumor Classification App - LOGIN TANPA USERNAME & PASSWORD
 Using GLCM Features + Random Forest Classifier
 
 Author: JIHAN SUCI ANANDA
 Date: 2025
-Version: 2.0 FINAL - WITH AUTHENTICATION
+Version: 2.1 - ONE-CLICK ACCESS
 """
 
 import streamlit as st
@@ -18,7 +18,6 @@ import plotly.express as px
 import plotly.graph_objects as go
 from datetime import datetime
 import os
-import hashlib
 
 # ==================== PAGE CONFIG ====================
 st.set_page_config(
@@ -35,23 +34,6 @@ if 'username' not in st.session_state:
     st.session_state.username = ""
 if 'show_developer_page' not in st.session_state:
     st.session_state.show_developer_page = False
-
-# ==================== USER CREDENTIALS ====================
-# Format: username: password_hash
-USERS = {
-    "jihan@gmail.com": "240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9",  # password: admin123
-    "glcm@gmail.com": "8c6976e5b5410415bde908bd4dee15dfb167a9c873fc4bb8a81f6f2ab448a918"  # password: admin
-}
-
-def hash_password(password):
-    """Hash password using SHA256"""
-    return hashlib.sha256(password.encode()).hexdigest()
-
-def verify_credentials(username, password):
-    """Verify username and password"""
-    if username in USERS:
-        return USERS[username] == hash_password(password)
-    return False
 
 # ==================== CUSTOM CSS ====================
 st.markdown("""
@@ -807,42 +789,20 @@ def login_page():
         
         st.markdown("<div class='tech-line'></div>", unsafe_allow_html=True)
         
-        # Login form
-        with st.form("login_form"):
-            st.markdown("<h3 style='color: #00ffff; text-align: center; font-family: Rajdhani;'>🔐 SECURE ACCESS</h3>", unsafe_allow_html=True)
-            
-            username = st.text_input("👤 USERNAME", placeholder="Enter your username", key="username_input")
-            password = st.text_input("🔑 PASSWORD", type="password", placeholder="Enter your password", key="password_input")
-            
-            st.markdown("<br>", unsafe_allow_html=True)
-            
-            col1, col2, col3 = st.columns([1, 2, 1])
-            with col2:
-                submit = st.form_submit_button("LOGIN", use_container_width=True)
-            
-            if submit:
-                if username and password:
-                    if verify_credentials(username, password):
-                        st.session_state.logged_in = True
-                        st.session_state.username = username
-                        st.success("✅ Login successful! Redirecting...")
-                        st.rerun()
-                    else:
-                        st.error("❌ Invalid username or password!")
-                else:
-                    st.warning("⚠️ Please enter both username and password!")
-        
+        # Akses tanpa username & password
+        st.markdown("<h3 style='color: #00ffff; text-align: center; font-family: Rajdhani;'>🚀 WELCOME</h3>", unsafe_allow_html=True)
+        st.markdown("<br>", unsafe_allow_html=True)
+
+        col1, col2, col3 = st.columns([1, 2, 1])
+        with col2:
+            if st.button("MASUK", use_container_width=True):
+                st.session_state.logged_in = True
+                st.session_state.username = "GUEST"
+                st.rerun()
+
         # Info box
         st.markdown("<br>", unsafe_allow_html=True)
-        st.info("🔒 **Secure Login Required** | This system uses advanced AI for medical diagnosis")
-        
-        # Default credentials hint (remove in production)
-        with st.expander("🔑 Default Credentials (For Testing)"):
-            st.markdown("""
-           
-            
-            *⚠️ Change these credentials in production!*
-            """)
+        st.info("🧠 Klik **MASUK** untuk mulai analisis MRI")
 
 
 # ==================== MAIN APP ====================
@@ -867,7 +827,7 @@ def main_app():
         </div>
         """, unsafe_allow_html=True)
         
-        if st.button("🚪 LOGOUT", use_container_width=True):
+        if st.button("🚪 KELUAR", use_container_width=True):
             st.session_state.logged_in = False
             st.session_state.username = ""
             st.rerun()
