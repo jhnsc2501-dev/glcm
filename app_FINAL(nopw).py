@@ -1,5 +1,5 @@
 """
-SISTEM JIHAN — Brain Tumor Classification App
+NeuroScan AI — Brain Tumor Classification App
 Clean professional UI · One-click access · News center
 
 Author  : JIHAN SUCI ANANDA
@@ -26,7 +26,7 @@ from skimage.feature import graycomatrix, graycoprops
 
 # ==================== PAGE CONFIG ====================
 st.set_page_config(
-    page_title="SISTEM JIHAN — Brain Tumor Classifier",
+    page_title="NeuroScan AI — Brain Tumor Classifier",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -565,7 +565,7 @@ def login_page():
             st.markdown("""
             <div class="login-wrap">
                 <div class="brand-mark">NS</div>
-                <h1>SISTEM JIHAN</h1>
+                <h1>NeuroScan AI</h1>
                 <p>Sistem klasifikasi tumor otak dari citra MRI berbasis fitur tekstur GLCM dan Random Forest.</p>
             </div>
             """, unsafe_allow_html=True)
@@ -692,7 +692,7 @@ def build_excel_report(results, model_name, run_time):
     for col, w in zip("BCDE", [26, 14, 14, 52]):
         ws.column_dimensions[col].width = w
 
-    ws["B2"] = "SISTEM JIHAN — Laporan Analisis MRI Otak"; ws["B2"].font = f_title
+    ws["B2"] = "NeuroScan AI — Laporan Analisis MRI Otak"; ws["B2"].font = f_title
     ws["B3"] = "Klasifikasi tumor otak berbasis fitur tekstur GLCM"; ws["B3"].font = f_sub
 
     meta = [("Tanggal analisis", run_time.strftime("%d %B %Y, %H:%M")),
@@ -819,7 +819,7 @@ def build_excel_report(results, model_name, run_time):
         sheet.page_setup.fitToHeight = 0
         sheet.sheet_properties.pageSetUpPr.fitToPage = True
         sheet.page_margins.left = sheet.page_margins.right = 0.4
-        sheet.oddFooter.center.text = "SISTEM JIHAN · Halaman &P dari &N"
+        sheet.oddFooter.center.text = "NeuroScan AI · Halaman &P dari &N"
     wd.print_title_rows = f"{HR}:{HR}"
 
     out = BytesIO()
@@ -1061,7 +1061,7 @@ def developer_page():
             )
 
     st.markdown(f"""
-    <div class="app-footer">SISTEM JIHAN v{APP_VERSION} · {datetime.now().year}</div>
+    <div class="app-footer">NeuroScan AI v{APP_VERSION} · {datetime.now().year}</div>
     """, unsafe_allow_html=True)
 
 
@@ -1084,7 +1084,7 @@ def main():
         <div class="brand">
             <div class="brand-mark">NS</div>
             <div>
-                <div class="brand-name">SISTEM JIHAN</div>
+                <div class="brand-name">NeuroScan AI</div>
                 <div class="brand-sub">Brain Tumor Classifier</div>
             </div>
         </div>
